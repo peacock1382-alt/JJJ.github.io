@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Lopez Phone Repairs</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#111827;--muted:#667085;--line:#e5e7eb;--accent:#111827;--green:#137a4b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#111827;color:white;padding:20px 18px 15px;position:sticky;top:0;z-index:3}
+header h1{font-size:19px;margin:0;letter-spacing:.4px}header p{margin:4px 0 0;color:#cbd5e1;font-size:12px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:70px;z-index:2}
+nav button{border:0;background:#f1f3f6;color:#344054;padding:10px 13px;border-radius:10px;white-space:nowrap;font-weight:650}
+nav button.active{background:#111827;color:white}
+main{max-width:900px;margin:auto;padding:15px}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:21px;margin:5px 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.card,.formbox,.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.metric{font-size:25px;font-weight:800;margin-top:4px}.muted{color:var(--muted);font-size:12px}
+form{display:grid;gap:10px}label{font-size:12px;font-weight:700;color:#475467;display:grid;gap:5px}
+input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:10px;padding:12px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+button.primary{background:#111827;color:white;border:0;border-radius:10px;padding:12px 15px;font-weight:750}
+button.secondary{background:#eef0f3;color:#111827;border:0;border-radius:10px;padding:10px 12px;font-weight:650}
+button.danger{background:#fff0ef;color:var(--red);border:0;border-radius:10px;padding:9px 11px;font-weight:650}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.list{display:grid;gap:9px;margin-top:13px}.item strong{display:block}.item p{margin:5px 0;color:#475467;font-size:13px}
+.tag{display:inline-block;border-radius:20px;background:#eef0f3;padding:4px 8px;font-size:11px;font-weight:700;margin-top:5px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px}
+.empty{padding:20px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cbd5e1;border-radius:12px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+.smallnote{background:#fff8e6;border:1px solid #f3d58b;border-radius:12px;padding:12px;color:#694b00;font-size:12px;line-height:1.45;margin:12px 0}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><h1>LOPEZ PHONE REPAIRS</h1><p>Mobile repair management</p></header>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button>
+<button data-tab="customers">Customers</button>
+<button data-tab="repairs">Repairs</button>
+<button data-tab="inventory">Inventory</button>
+<button data-tab="settings">Settings</button>
+</nav>
+<main>
+<section id="dashboard" class="panel active">
+<h2>Dashboard</h2><p class="sub">Your shop at a glance</p>
+<div class="cards">
+<div class="card"><div class="muted">Customers</div><div class="metric" id="mCustomers">0</div></div>
+<div class="card"><div class="muted">Open repairs</div><div class="metric" id="mOpen">0</div></div>
+<div class="card"><div class="muted">Ready for pickup</div><div class="metric" id="mReady">0</div></div>
+<div class="card"><div class="muted">Quoted value</div><div class="metric" id="mValue">$0.00</div></div>
+</div>
+<h3>Recent repairs</h3><div id="recent" class="list"></div>
+</section>
+
+<section id="customers" class="panel">
+<h2>Customers</h2><p class="sub">Save customer contact details</p>
+<div class="formbox"><form id="customerForm">
+<label>Customer name<input id="cName" required maxlength="80" placeholder="Full name"></label>
+<div class="row two">
+<label>Phone number<input id="cPhone" required type="tel" placeholder="801-555-0100"></label>
+<label>Email (optional)<input id="cEmail" type="email" placeholder="name@email.com"></label>
+</div><button class="primary">Add customer</button></form></div>
+<div id="customerList" class="list"></div>
+</section>
+
+<section id="repairs" class="panel">
+<h2>Repair tracking</h2><p class="sub">Create tickets and follow each repair</p>
+<div class="formbox"><form id="repairForm">
+<label>Customer<select id="rCustomer" required><option value="">Add a customer first</option></select></label>
+<div class="row two">
+<label>Device / model<input id="rDevice" required placeholder="iPhone 14"></label>
+<label>Quoted price ($)<input id="rQuote" type="number" min="0" step=".01" value="0"></label>
+</div>
+<label>Reported problem<textarea id="rIssue" required placeholder="Cracked screen, battery issue..."></textarea></label>
+<button class="primary">Create repair ticket</button>
+</form></div>
+<div id="repairList" class="list"></div>
+</section>
+
+<section id="inventory" class="panel">
+<h2>Parts inventory</h2><p class="sub">Keep track of screens, batteries and supplies</p>
+<div class="formbox"><form id="partForm">
+<label>Part name<input id="pName" required placeholder="iPhone 14 screen"></label>
+<div class="row two">
+<label>Compatible device<input id="pDevice" placeholder="iPhone 14"></label>
+<label>Quantity<input id="pQty" type="number" min="0" step="1" value="1" required></label>
+</div>
+<div class="row two">
+<label>Cost each ($)<input id="pCost" type="number" min="0" step=".01" value="0"></label>
+<label>Sell price ($)<input id="pPrice" type="number" min="0" step=".01" value="0"></label>
+</div><button class="primary">Add part</button></form></div>
+<div id="inventoryList" class="list"></div>
+</section>
+
+<section id="settings" class="panel">
+<h2>Settings & data</h2><p class="sub">Manage your local app data</p>
+<div class="card">
+<strong>Business name</strong><p>Lopez Phone Repairs</p>
+<button class="secondary" id="exportBtn">Export backup (JSON)</button>
+<button class="secondary" id="importBtn">Import backup</button>
+<input type="file" id="importFile" accept="application/json" hidden>
+<hr><strong>Text notifications</strong>
+<p class="muted">Use the SMS button on a repair ticket to open your phone's messaging app with a customer update ready to send.</p>
+<div class="smallnote">Automatic background texting is not enabled. Real automatic SMS requires an SMS provider, a secure server, a paid/verified sender number, and customer consent. This starter app does not send texts by itself.</div>
+<hr><strong>Privacy reminder</strong><p class="muted">This starter version saves data in this browser on this device. It is not cloud-synced. Do not store device passcodes, payment card details, or sensitive identity documents here. Export backups regularly and protect your phone with a screen lock.</p>
+<button class="danger" id="clearBtn">Delete all app data</button>
+</div>
+</section>
+</main>
+<script>
+const KEY='lopezPhoneRepairs_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"repairs":[],"parts":[]}');
+const statuses=['Received','Diagnosing','Waiting for approval','Waiting for parts','In progress','Quality check','Ready for pickup','Completed','Cancelled'];
+const $=id=>document.getElementById(id);
+const money=n=>'$'+Number(n||0).toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function tab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(b)tab(b.dataset.tab)});
+$('customerForm').addEventListener('submit',e=>{e.preventDefault();db.customers.push({id:Date.now(),name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),date:new Date().toLocaleDateString()});e.target.reset();save()});
+$('repairForm').addEventListener('submit',e=>{e.preventDefault();if(!$('rCustomer').value)return alert('Please add and select a customer first');db.repairs.unshift({id:Date.now(),customerId:Number($('rCustomer').value),device:$('rDevice').value.trim(),issue:$('rIssue').value.trim(),quote:Number($('rQuote').value||0),status:'Received',date:new Date().toLocaleDateString()});$('rDevice').value='';$('rIssue').value='';$('rQuote').value='0';save()});
+$('partForm').addEventListener('submit',e=>{e.preventDefault();db.parts.unshift({id:Date.now(),name:$('pName').value.trim(),device:$('pDevice').value.trim(),qty:Number($('pQty').value),cost:Number($('pCost').value),price:Number($('pPrice').value)});e.target.reset();$('pQty').value=1;$('pCost').value=0;$('pPrice').value=0;save()});
+function customer(id){return db.customers.find(c=>c.id===id)||{name:'Unknown customer',phone:''}}
+function receipt(r){let c=customer(r.customerId);let body=`LOPEZ PHONE REPAIRS\nREPAIR RECEIPT / WORK ORDER\nTicket #${r.id}\nDate: ${r.date}\n\nCUSTOMER\n${c.name}\n${c.phone}\n${c.email||''}\n\nDEVICE: ${r.device}\nPROBLEM: ${r.issue}\nSTATUS: ${r.status}\nQUOTE: ${money(r.quote)}\n\nThis is an estimate, not proof of payment.\nFinal price requires customer approval.\n`;let blob=new Blob([body],{type:'text/plain'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Lopez-Receipt-${r.id}.txt`;a.click();URL.revokeObjectURL(a.href)}
+function sms(r){let c=customer(r.customerId);if(!c.phone)return alert('This customer has no phone number');let msg=`Hi ${c.name}, update from Lopez Phone Repairs: your ${r.device} repair is now "${r.status}". Please contact us if you have questions.`;location.href=`sms:${encodeURIComponent(c.phone)}?body=${encodeURIComponent(msg)}`}
+function render(){
+$('mCustomers').textContent=db.customers.length;
+$('mOpen').textContent=db.repairs.filter(r=>!['Completed','Cancelled'].includes(r.status)).length;
+$('mReady').textContent=db.repairs.filter(r=>r.status==='Ready for pickup').length;
+$('mValue').textContent=money(db.repairs.filter(r=>r.status!=='Cancelled').reduce((a,r)=>a+r.quote,0));
+$('rCustomer').innerHTML='<option value="">Choose customer</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)} · ${esc(c.phone)}</option>`).join('');
+$('customerList').innerHTML=db.customers.length?db.customers.slice().reverse().map(c=>`<div class="item"><strong>${esc(c.name)}</strong><p>${esc(c.phone)} · ${esc(c.email||'No email')}</p><span class="muted">Added ${esc(c.date)}</span></div>`).join(''):'<div class="empty">No customers yet</div>';
+const repairHtml=r=>{let c=customer(r.customerId);return `<div class="item"><strong>Ticket #${r.id} · ${esc(r.device)}</strong><p>${esc(c.name)} · ${esc(c.phone)}</p><p>${esc(r.issue)}</p><span class="tag">${esc(r.status)}</span> <span class="tag">${money(r.quote)}</span><div class="actions"><select aria-label="Update repair status" onchange="changeStatus(${r.id},this.value)">${statuses.map(s=>`<option ${s===r.status?'selected':''}>${esc(s)}</option>`).join('')}</select><button class="secondary" onclick="receipt(db.repairs.find(x=>x.id===${r.id}))">Receipt</button><button class="secondary" onclick="sms(db.repairs.find(x=>x.id===${r.id}))">Text customer</button></div></div>`};
+$('repairList').innerHTML=db.repairs.length?db.repairs.map(repairHtml).join(''):'<div class="empty">No repair tickets yet</div>';
+$('recent').innerHTML=db.repairs.length?db.repairs.slice(0,5).map(r=>`<div class="item"><strong>#${r.id} · ${esc(r.device)}</strong><p>${esc(customer(r.customerId).name)} · ${esc(r.status)} · ${money(r.quote)}</p></div>`).join(''):'<div class="empty">Your new repair tickets will show here</div>';
+$('inventoryList').innerHTML=db.parts.length?db.parts.map(p=>`<div class="item"><strong>${esc(p.name)}</strong><p>${esc(p.device||'Any device')} · ${p.qty} in stock</p><span class="tag">Cost ${money(p.cost)}</span> <span class="tag">Sell ${money(p.price)}</span><div class="actions"><button class="secondary" onclick="adjustPart(${p.id},-1)">− 1 stock</button><button class="secondary" onclick="adjustPart(${p.id},1)">+ 1 stock</button><button class="danger" onclick="removePart(${p.id})">Remove</button></div></div>`).join(''):'<div class="empty">No parts added yet</div>';
+}
+window.changeStatus=(id,status)=>{let r=db.repairs.find(x=>x.id===id);if(r){r.status=status;save()}};
+window.adjustPart=(id,n)=>{let p=db.parts.find(x=>x.id===id);if(p){p.qty=Math.max(0,p.qty+n);save()}};
+window.removePart=id=>{if(confirm('Remove this inventory item?')){db.parts=db.parts.filter(p=>p.id!==id);save()}};
+$('exportBtn').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='lopez-phone-repairs-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.customers)||!Array.isArray(x.repairs)||!Array.isArray(x.parts))throw 0;db=x;save();alert('Backup imported')}catch{alert('That backup file is not valid')}};
+$('clearBtn').onclick=()=>{if(confirm('Permanently delete all customers, repairs and inventory on this device?')){db={customers:[],repairs:[],parts:[]};save()}};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
